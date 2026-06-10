@@ -1,0 +1,98 @@
+ion-toolbar {
+  --background: #d8f0ff;
+  --color: #083453;
+  --border-color: rgba(8, 52, 83, 0.12);
+}
+
+ion-content {
+  --background: linear-gradient(145deg, #eaf8ff 0%, #bfe5fb 42%, #7ebde1 100%);
+}
+
+.login-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 20px;
+  color: #083453;
+}
+
+.logo-container {
+  text-align: center;
+  margin-bottom: 32px;
+
+  .school-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 82px;
+    height: 82px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #f7fdff, #a8d9f5);
+    color: #0a4e78;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    box-shadow: 0 16px 35px rgba(18, 91, 134, 0.22);
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: #083453;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  p {
+    color: #2a6688;
+    margin-top: 8px;
+  }
+}
+
+.form-container {
+  background: rgba(247, 253, 255, 0.78);
+  border: 1px solid rgba(79, 150, 191, 0.28);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 22px 45px rgba(27, 92, 130, 0.2);
+  backdrop-filter: blur(12px);
+}
+
+.login-btn {
+  margin-top: 20px;
+  --background: #0f75a8;
+  --background-hover: #1688c2;
+  --background-activated: #0a5f8c;
+  --color: #ffffff;
+  --border-radius: 12px;
+  font-weight: 700;
+}
+
+.register-btn {
+  margin-top: 12px;
+  --background: #cfeeff;
+  --background-hover: #dff5ff;
+  --background-activated: #b8e1f8;
+  --color: #083453;
+  --border-radius: 12px;
+  font-weight: 700;
+}
+
+ion-item {
+  --background: rgba(255, 255, 255, 0.64);
+  --color: #083453;
+  --highlight-color-focused: #0f75a8;
+  --border-color: rgba(79, 150, 191, 0.24);
+  --border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+ion-label {
+  --color: #2a6688;
+}
+
+.login-help {
+  margin: -2px 4px 12px;
+  color: #2a6688;
+  font-size: 0.88rem;
+}

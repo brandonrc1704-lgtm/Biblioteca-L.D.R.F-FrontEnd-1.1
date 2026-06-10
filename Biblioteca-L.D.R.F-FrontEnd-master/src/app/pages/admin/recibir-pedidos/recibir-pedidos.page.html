@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Recibir Pedidos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="volverASolicitudes()">
+        Solicitudes
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="recibir-content">
+  <div class="page-intro">
+    <h2>Pedidos por recibir</h2>
+    <p>Aqui marcas los pedidos que ya llegaron y pasas sus unidades al stock disponible para venta.</p>
+  </div>
+
+  <ion-list class="pedidos-list">
+    @for (solicitud of solicitudesPendientes; track solicitud.id) {
+      <ion-item lines="full">
+        <ion-icon name="clipboard-outline" slot="start" color="warning"></ion-icon>
+
+        <ion-label>
+          <h2>{{ solicitud.comicSolicitado }}</h2>
+          <p>Proveedor: {{ nombreProveedor(solicitud.idProveedor) }}</p>
+          <p>Unidades por ingresar a stock: {{ solicitud.cantidad }}</p>
+          <p>Costo total: {{ solicitud.costoTotal || 0 }}</p>
+          <p>
+            <ion-badge color="warning">{{ solicitud.estado }}</ion-badge>
+          </p>
+        </ion-label>
+
+        <ion-button slot="end" color="success" (click)="recibirPedido(solicitud)">
+          <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+          Recibir
+        </ion-button>
+      </ion-item>
+    }
+
+    @if (solicitudesPendientes.length === 0) {
+      <div class="empty-state">
+        <ion-icon name="cube-outline" color="warning"></ion-icon>
+        <h3>No hay pedidos pendientes</h3>
+        <p>Cuando hagas solicitudes a proveedores y aun no lleguen, apareceran aqui.</p>
+      </div>
+    }
+  </ion-list>
+
+  @if (solicitudesRecibidas.length > 0) {
+    <div class="historial-title">Ya recibidos</div>
+    <ion-list class="pedidos-list">
+      @for (solicitud of solicitudesRecibidas; track solicitud.id) {
+        <ion-item lines="full">
+          <ion-icon name="checkmark-circle-outline" slot="start" color="success"></ion-icon>
+
+          <ion-label>
+            <h2>{{ solicitud.comicSolicitado }}</h2>
+            <p>Proveedor: {{ nombreProveedor(solicitud.idProveedor) }}</p>
+            <p>Unidades recibidas: {{ solicitud.cantidad }}</p>
+            <p>
+              <ion-badge color="success">recibido</ion-badge>
+            </p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

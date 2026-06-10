@@ -1,0 +1,67 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Solicitud a Proveedores</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="nuevaSolicitud()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="solicitudes-content">
+  <div class="page-intro">
+    <h2>Pedidos de comics a proveedores</h2>
+    <p>Registra las solicitudes que haces a tus proveedores para reponer o traer nuevos comics.</p>
+    <ion-button fill="outline" color="light" (click)="irARecibirPedidos()">
+      Ir a Recibir Pedidos
+    </ion-button>
+  </div>
+
+  <ion-list class="solicitudes-list">
+    @for (solicitud of solicitudes; track solicitud.id) {
+      <ion-item lines="full">
+        <ion-icon name="clipboard-outline" slot="start" color="warning"></ion-icon>
+
+        <ion-label>
+          <h2>{{ solicitud.comicSolicitado }}</h2>
+          <p>Proveedor: {{ nombreProveedor(solicitud.idProveedor) }}</p>
+          <p>Cantidad solicitada: {{ solicitud.cantidad }}</p>
+          <p>Valor base unitario: {{ solicitud.valorBaseUnitario || 0 }}</p>
+          <p>Costo total: {{ solicitud.costoTotal || 0 }}</p>
+          @if (solicitud.notas) {
+            <p>{{ solicitud.notas }}</p>
+          }
+          <p>
+            <ion-badge color="primary">{{ solicitud.estado }}</ion-badge>
+          </p>
+        </ion-label>
+
+        <ion-button slot="end" fill="clear" color="primary" (click)="generarBaucher(solicitud)">
+          <ion-icon slot="icon-only" name="document-text-outline"></ion-icon>
+        </ion-button>
+
+        <ion-button slot="end" fill="clear" color="danger" (click)="eliminar(solicitud)">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </ion-item>
+    }
+
+    @if (solicitudes.length === 0) {
+      <div class="empty-state">
+        <ion-icon name="business-outline" color="warning"></ion-icon>
+        <h3>No hay solicitudes registradas</h3>
+        <p>Crea una solicitud para pedir comics a uno de tus proveedores.</p>
+        <ion-button fill="outline" color="light" (click)="verProveedores()">
+          Ver proveedores
+        </ion-button>
+        <ion-button color="warning" (click)="nuevaSolicitud()">
+          Nueva solicitud
+        </ion-button>
+      </div>
+    }
+  </ion-list>
+</ion-content>

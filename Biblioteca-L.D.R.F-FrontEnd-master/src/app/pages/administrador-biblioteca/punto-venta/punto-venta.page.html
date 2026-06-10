@@ -1,0 +1,168 @@
+<ion-header>
+  <ion-toolbar color="warning">
+    <ion-title>Punto de solicitud</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <div class="seccion-titulo">
+    <h3>Solicitante</h3>
+  </div>
+
+  <ion-list class="bloque-solicitante">
+    <ion-item>
+      <ion-input
+        label="Correo registrado"
+        labelPlacement="floating"
+        type="email"
+        [(ngModel)]="correoSolicitante"
+        placeholder="estudiante@correo.com">
+      </ion-input>
+      <ion-button slot="end" fill="clear" color="primary" (click)="buscarSolicitante()">
+        <ion-icon slot="start" name="search-outline"></ion-icon>
+        Buscar
+      </ion-button>
+    </ion-item>
+
+    @if(solicitante){
+      <ion-item>
+        <ion-icon slot="start" color="success" name="checkmark-circle-outline"></ion-icon>
+        <ion-label>
+          <h2>{{ solicitante.usuarioNombre || solicitante.nombres }}</h2>
+          <p>{{ solicitante.correo }}</p>
+        </ion-label>
+        <ion-badge color="success">{{ solicitante.estado || 'activo' }}</ion-badge>
+      </ion-item>
+    }
+  </ion-list>
+
+  <div class="seccion-titulo">
+    <h3>Buscar recursos</h3>
+  </div>
+
+  <ion-list class="bloque-busqueda">
+    <ion-item>
+      <ion-input
+        label="Nombre, codigo, autor o categoria"
+        labelPlacement="floating"
+        [(ngModel)]="busquedaRecurso"
+        placeholder="Ej: principito, INS-001, literatura">
+      </ion-input>
+      <ion-icon slot="end" name="search-outline" color="primary"></ion-icon>
+    </ion-item>
+  </ion-list>
+
+  <div class="seccion-titulo">
+    <h3>Recursos disponibles para apartado</h3>
+  </div>
+
+  <ion-grid>
+    <ion-row>
+      @for(comic of recursosFiltrados; track comic.id){
+        <ion-col size="6">
+          <ion-card
+            (click)="seleccionarRecurso(comic)"
+            [class.recurso-seleccionado]="recursoEstaSeleccionado(comic)">
+            <ion-card-header>
+              <ion-card-title>{{ comic.nombre }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p>{{ comic.tipoObjeto || comic.version }}</p>
+              <p>{{ comic.codigoInterno || 'Sin codigo interno' }}</p>
+              <ion-badge color="success">Stock: {{ comic.stock }}</ion-badge>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      }
+
+      @if(recursosFiltrados.length === 0){
+        <ion-col size="12">
+          <ion-item>
+            <ion-label class="ion-text-center">
+              <p>No hay recursos fisicos o equipos que coincidan</p>
+            </ion-label>
+          </ion-item>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+
+  <div class="seccion-titulo">
+    <h3>Solicitud en proceso</h3>
+  </div>
+
+  <ion-list>
+    @for(recurso of recursosSeleccionados; track recurso.id){
+      <ion-item>
+        <ion-label>
+          <h2>{{ recurso.nombre }}</h2>
+          <p>Cantidad: 1</p>
+          <p>Producto: {{ recurso.id }} | {{ recurso.codigoInterno || 'Sin codigo' }}</p>
+          <p>Solicitante: {{ solicitante?.correo || 'Pendiente' }}</p>
+        </ion-label>
+        <ion-button slot="end" fill="clear" color="danger" (click)="quitarRecurso(recurso)">
+          <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+          Quitar
+        </ion-button>
+      </ion-item>
+    }
+
+    @if(recursosSeleccionados.length === 0){
+      <ion-item>
+        <ion-label class="ion-text-center">
+          <p>No hay recursos seleccionados</p>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <div class="totales">
+    <ion-button expand="block" color="success" (click)="registrarPrestamo()">
+      <ion-icon slot="start" name="receipt-outline"></ion-icon>
+      Registrar solicitud
+    </ion-button>
+  </div>
+
+  <div class="seccion-titulo seccion-digital">
+    <h3>Libros digitales disponibles</h3>
+  </div>
+
+  <ion-grid>
+    <ion-row>
+      @for(libro of librosDigitalesFiltrados; track libro.id){
+        <ion-col size="6">
+          <ion-card class="recurso-digital">
+            <ion-card-header>
+              <ion-card-title>{{ libro.nombre }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p>{{ libro.codigoInterno || 'Sin codigo interno' }}</p>
+              <p>{{ libro.tipoArchivo || 'Archivo digital' }}</p>
+              <ion-button size="small" fill="outline" color="primary" (click)="abrirLibroDigital(libro)">
+                <ion-icon slot="start" name="download-outline"></ion-icon>
+                Abrir
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      }
+
+      @if(librosDigitalesFiltrados.length === 0){
+        <ion-col size="12">
+          <ion-item>
+            <ion-label class="ion-text-center">
+              <p>No hay libros digitales que coincidan</p>
+            </ion-label>
+          </ion-item>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+
+</ion-content>

@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/cliente/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mis prestamos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <section class="prestamos-header">
+    <h1>Prestamos realizados</h1>
+    <p>Consulta los recursos que has solicitado y su estado actual.</p>
+  </section>
+
+  <ion-list>
+    @for (prestamo of prestamos; track prestamo.id) {
+      <ion-item>
+        <ion-label>
+          <h2>{{ prestamo.recurso?.nombre || 'Recurso #' + (prestamo.productoId || 'N/A') }}</h2>
+          <p>Prestamo #{{ prestamo.id }}</p>
+          <p>Fecha: {{ formatearFecha(prestamo.fecha) }}</p>
+          <p>Fecha limite: {{ formatearFecha(prestamo.fechaLimite) }}</p>
+          <p>Devolucion: {{ prestamo.fechaDevolucion ? formatearFecha(prestamo.fechaDevolucion) : 'Pendiente' }}</p>
+          @if (prestamo.recurso) {
+            <p>Tipo: {{ prestamo.recurso.tipoObjeto || 'N/A' }} | Codigo: {{ prestamo.recurso.codigoInterno || 'N/A' }}</p>
+          }
+          @if (prestamo.observaciones) {
+            <p>Observaciones: {{ prestamo.observaciones }}</p>
+          }
+        </ion-label>
+        <ion-badge slot="end" [color]="colorEstado(prestamo.estado)">
+          {{ prestamo.estado || 'activo' }}
+        </ion-badge>
+      </ion-item>
+    } @empty {
+      <ion-item>
+        <ion-label class="ion-text-center">
+          <h2>No hay prestamos registrados</h2>
+          <p>Cuando solicites un recurso, aparecera en esta lista.</p>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+</ion-content>

@@ -1,0 +1,86 @@
+<ion-header translucent="true">
+  <ion-toolbar class="dashboard-toolbar">
+    <ion-title>Panel administrativo</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="logout-button" (click)="cerrarSesion()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="dashboard-shell">
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <span class="eyebrow">Centro de control</span>
+        <h1>Biblioteca L.D.R.F</h1>
+        <p>
+          Supervisa el flujo de inventario, usuarios y movimientos desde un panel
+          mas claro, frio y organizado.
+        </p>
+
+        <div class="hero-actions">
+          <ion-button class="hero-primary" (click)="irA('/admin/gestion-comics')">
+            Gestionar inventario
+          </ion-button>
+          <ion-button class="hero-secondary" fill="clear" (click)="irA('/admin/gestion-ventas')">
+            Revisar prestamos
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="status-card soft-glow">
+          <span class="status-label">Sesion activa</span>
+          <strong>{{ usuarioLabel }}</strong>
+          <p>Panel listo para administrar contenido, accesos y movimientos.</p>
+        </div>
+
+        <div class="status-grid">
+          <div class="mini-stat">
+            <span>Vista</span>
+            <strong>Inventario</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Enfoque</span>
+            <strong>Prestamos</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Ambiente</span>
+            <strong>Tonos frios</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Accesos rapidos</span>
+          <h2>Modulos principales</h2>
+        </div>
+        <p>Todo el control administrativo en una vista mas ordenada y visual.</p>
+      </div>
+
+      <ion-grid class="menu-grid">
+        <ion-row>
+          @for (card of menuCards; track card.route) {
+            <ion-col size="12" size-md="6" size-xl="4">
+              <ion-card class="menu-card" button="true" [style.--card-accent]="card.accent" (click)="irA(card.route)">
+                <ion-card-content>
+                  <div class="menu-icon-wrap">
+                    <ion-icon [name]="card.icon" class="menu-icon"></ion-icon>
+                  </div>
+                  <ion-card-title>{{ card.title }}</ion-card-title>
+                  <p>{{ card.description }}</p>
+                  <span class="card-link">Abrir modulo</span>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          }
+        </ion-row>
+      </ion-grid>
+    </section>
+  </div>
+</ion-content>

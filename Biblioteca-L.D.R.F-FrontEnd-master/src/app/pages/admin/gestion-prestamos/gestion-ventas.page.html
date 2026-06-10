@@ -1,0 +1,58 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestion de prestamos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Total general -->
+  <div class="total-container">
+    <h2>Prestamos registrados</h2>
+    <h1>{{ ventas.length }}</h1>
+  </div>
+
+  <ion-list>
+    @for(venta of ventas; track venta.id){
+      <ion-item>
+        <ion-icon name="receipt-outline" slot="start" color="warning"></ion-icon>
+        <ion-label>
+          <h2>Prestamo #{{ venta.id }}</h2>
+          <p>Solicitante: {{ nombreSolicitante(venta) }}</p>
+          <p>Recurso: {{ nombreRecurso(venta) }}</p>
+          <p>Fecha limite: {{ venta.fechaLimite || 'N/A' }}</p>
+          <p>{{ venta.observaciones || 'Sin observaciones' }}</p>
+          <ion-badge color="primary">{{ venta.estado || 'activo' }}</ion-badge>
+        </ion-label>
+
+        <div slot="end" class="prestamo-actions">
+          <ion-button fill="clear" color="success" [disabled]="!puedeMarcarRecibido(venta)" (click)="marcarRecibido(venta)">
+            <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+            Recibido
+          </ion-button>
+
+          <ion-button fill="clear" color="warning" (click)="irASanciones(venta)">
+            <ion-icon slot="start" name="shield-checkmark-outline"></ion-icon>
+            Sancion
+          </ion-button>
+
+          <ion-button fill="clear" color="danger" (click)="eliminar(venta)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    }
+
+    @if(ventas.length === 0){
+      <ion-item>
+        <ion-label class="ion-text-center">
+          <p>No hay prestamos registrados</p>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+</ion-content>

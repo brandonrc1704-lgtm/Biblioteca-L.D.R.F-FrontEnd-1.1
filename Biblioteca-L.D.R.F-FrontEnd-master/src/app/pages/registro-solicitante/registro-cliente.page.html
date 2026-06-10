@@ -1,0 +1,110 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Registro de estudiante</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="registro-container">
+    <div class="registro-card">
+      <h1>Crea tu cuenta</h1>
+      <p>Este registro es para estudiantes. Tu cedula sera la clave de acceso para iniciar sesion.</p>
+
+      <ion-item>
+        <ion-label position="floating">Nombres</ion-label>
+        <ion-input
+          type="text"
+          [(ngModel)]="nombres"
+          placeholder="Ej: Maria Jose">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Apellidos</ion-label>
+        <ion-input
+          type="text"
+          [(ngModel)]="apellidos"
+          placeholder="Ej: Rodriguez Mora">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Cedula</ion-label>
+        <ion-input
+          type="text"
+          [(ngModel)]="cedula"
+          placeholder="Ej: 1-1111-1111">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Telefono</ion-label>
+        <ion-input
+          type="tel"
+          [(ngModel)]="telefono"
+          placeholder="Ej: 8888-8888">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Seccion</ion-label>
+        <ion-input
+          type="text"
+          [(ngModel)]="seccion"
+          placeholder="Ej: 7-1">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Correo electronico</ion-label>
+        <ion-input
+          type="email"
+          [(ngModel)]="correo"
+          placeholder="estudiante@correo.com">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Fecha de nacimiento</ion-label>
+        <ion-input
+          type="date"
+          [ngModel]="fechaNacimiento"
+          (ngModelChange)="onFechaNacimientoChange($event)">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Clave de acceso</ion-label>
+        <ion-input
+          [type]="mostrarClave ? 'text' : 'password'"
+          [value]="claveAcceso"
+          placeholder="Se genera con tu cedula"
+          readonly>
+        </ion-input>
+        <ion-button slot="end" fill="clear" color="medium" (click)="alternarMostrarClave()">
+          <ion-icon slot="icon-only" [name]="mostrarClave ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </ion-button>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Edad calculada</ion-label>
+        <ion-input
+          type="number"
+          [value]="edad ?? ''"
+          readonly>
+        </ion-input>
+      </ion-item>
+
+      <ion-button
+        expand="block"
+        color="primary"
+        class="registro-btn"
+        (click)="registrarCliente()">
+        Registrarme como estudiante
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

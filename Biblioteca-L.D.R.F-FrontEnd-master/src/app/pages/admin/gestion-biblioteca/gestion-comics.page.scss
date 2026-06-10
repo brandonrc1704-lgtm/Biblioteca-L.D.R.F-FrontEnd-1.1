@@ -1,0 +1,83 @@
+.gestion-content {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-top: 12px;
+  --padding-bottom: 16px;
+}
+
+.page-intro {
+  padding: 8px 4px 16px;
+
+  h2 {
+    margin: 0 0 6px;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.95rem;
+  }
+}
+
+.comics-list {
+  background: transparent;
+}
+
+ion-item {
+  --background: rgba(255, 255, 255, 0.06);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+}
+
+.comic-thumb {
+  width: 52px;
+  min-width: 52px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: hidden;
+  object-fit: cover;
+  margin-right: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.badges-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  min-height: 280px;
+  padding: 24px 16px;
+  color: white;
+
+  ion-icon {
+    font-size: 3rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    max-width: 320px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+}

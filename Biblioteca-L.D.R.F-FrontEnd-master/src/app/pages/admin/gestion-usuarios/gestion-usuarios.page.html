@@ -1,0 +1,320 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestión de Usuarios</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="abrirModal()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-intro">
+    <h2>Usuarios registrados</h2>
+    <p>Aquí puedes crear cuentas del personal y revisar también los clientes que se han registrado.</p>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <strong>{{ totalUsuarios }}</strong>
+      <span>Total usuarios</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ totalAdmins }}</strong>
+      <span>Administracion</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ totalVendedores }}</strong>
+      <span>Maestros</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ totalClientes }}</strong>
+      <span>Estudiantes</span>
+    </article>
+  </div>
+
+  <ion-list class="search-list">
+    <ion-item>
+      <ion-input
+        label="Buscar usuario"
+        labelPlacement="floating"
+        type="text"
+        placeholder="Nombre, correo, cedula, telefono o seccion"
+        [(ngModel)]="busquedaUsuarios">
+      </ion-input>
+      <ion-icon slot="end" name="search-outline" color="primary"></ion-icon>
+    </ion-item>
+  </ion-list>
+
+  <section class="users-section">
+    <div class="section-header">
+      <h3>Personal institucional</h3>
+      <p>Usuarios de administracion y maestros creados desde esta pantalla.</p>
+    </div>
+
+    <ion-list>
+      @for(usuario of empleados; track usuario.id){
+        <ion-item>
+          <ion-icon name="person-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <h2>{{ usuario.usuarioNombre }}</h2>
+            <p>{{ usuario.correo }}</p>
+            <p>Cedula: {{ usuario.cedula || 'N/A' }} | Telefono: {{ usuario.telefono || 'N/A' }}</p>
+            <p>Credencial: {{ usuario.credencial || 'N/A' }} | Edad: {{ usuario.edad }}</p>
+            <ion-badge [color]="colorRol(usuario.rol)">{{ usuario.rol }}</ion-badge>
+          </ion-label>
+          <ion-button slot="end" fill="clear" color="primary" (click)="abrirModalEditar(usuario)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button slot="end" fill="clear" color="danger" (click)="eliminar(usuario)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+      }
+
+      @if(empleados.length === 0){
+        <ion-item>
+          <ion-label class="ion-text-center">
+            <p>No hay empleados registrados</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  </section>
+
+  <section class="users-section">
+    <div class="section-header">
+      <h3>Estudiantes registrados</h3>
+      <p>Estudiantes que completaron su registro desde el login.</p>
+    </div>
+
+    <ion-list>
+      @for(usuario of clientes; track usuario.id){
+        <ion-item>
+          <ion-icon name="person-outline" slot="start" color="tertiary"></ion-icon>
+          <ion-label>
+            <h2>{{ usuario.usuarioNombre }}</h2>
+            <p>{{ usuario.correo }}</p>
+            <p>Cedula: {{ usuario.cedula || 'N/A' }} | Telefono: {{ usuario.telefono || 'N/A' }}</p>
+            <p>Seccion: {{ usuario.seccion || 'N/A' }} | Edad: {{ usuario.edad }}</p>
+            <ion-badge [color]="colorRol(usuario.rol)">{{ usuario.rol }}</ion-badge>
+          </ion-label>
+          <ion-button slot="end" fill="clear" color="primary" (click)="abrirModalEditar(usuario)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button slot="end" fill="clear" color="danger" (click)="eliminar(usuario)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+      }
+
+      @if(clientes.length === 0){
+        <ion-item>
+          <ion-label class="ion-text-center">
+            <p>No hay clientes registrados</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  </section>
+
+  <!-- MODAL CREAR EMPLEADO -->
+  <ion-modal [isOpen]="modalAbierto" (didDismiss)="cerrarModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-buttons slot="start">
+            <ion-button (click)="cerrarModal()">Cancelar</ion-button>
+          </ion-buttons>
+          <ion-title>Nuevo Usuario</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="guardarUsuario()" strong>Guardar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="modal-content">
+        <ion-list>
+          <ion-item>
+            <ion-input label="Nombres" labelPlacement="floating"
+              type="text" placeholder="Ej: Juan Carlos"
+              [(ngModel)]="nuevoUsuario.nombres">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Apellidos" labelPlacement="floating"
+              type="text" placeholder="Ej: Mora Soto"
+              [(ngModel)]="nuevoUsuario.apellidos">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Cedula" labelPlacement="floating"
+              type="text" placeholder="Ej: 1-1111-1111"
+              [(ngModel)]="nuevoUsuario.cedula">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Telefono" labelPlacement="floating"
+              type="tel" placeholder="Ej: 8888-8888"
+              [(ngModel)]="nuevoUsuario.telefono">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Credencial" labelPlacement="floating"
+              type="text" placeholder="Codigo o carnet institucional"
+              [(ngModel)]="nuevoUsuario.credencial">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Correo" labelPlacement="floating"
+              type="email" placeholder="ej: juan@correo.com"
+              [(ngModel)]="nuevoUsuario.correo">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Clave de acceso" labelPlacement="floating"
+              [type]="mostrarClaveNuevo ? 'text' : 'password'" placeholder="Para estudiantes puede ser la cedula"
+              [(ngModel)]="nuevoUsuario.clave">
+            </ion-input>
+            <ion-button slot="end" fill="clear" color="medium" (click)="alternarClaveNuevo()">
+              <ion-icon slot="icon-only" [name]="mostrarClaveNuevo ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-button size="small" fill="outline" color="medium" (click)="usarCedulaComoClaveNuevo()">
+              Usar cedula como clave
+            </ion-button>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Fecha de nacimiento" labelPlacement="floating"
+              type="date" [ngModel]="nuevoUsuario.fechaNacimiento" (ngModelChange)="onFechaNacimientoChange($event)">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input label="Edad calculada" labelPlacement="floating"
+              type="number" [value]="nuevoUsuario.edad ?? ''" readonly>
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Rol" labelPlacement="floating"
+              [(ngModel)]="nuevoUsuario.rol">
+              <ion-select-option value="maestro">Maestro</ion-select-option>
+              <ion-select-option value="administracion">Administracion</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Estado" labelPlacement="floating"
+              [(ngModel)]="nuevoUsuario.estado">
+              <ion-select-option value="activo">Activo</ion-select-option>
+              <ion-select-option value="inactivo">Inactivo</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-list>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- MODAL EDITAR EMPLEADO -->
+  <ion-modal [isOpen]="modalEditarAbierto" (didDismiss)="cerrarModalEditar()" [breakpoints]="[0, 0.95]" [initialBreakpoint]="0.95">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-buttons slot="start">
+            <ion-button (click)="cerrarModalEditar()">Cancelar</ion-button>
+          </ion-buttons>
+          <ion-title>Editar Usuario</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="guardarRol()" strong>Guardar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="modal-content">
+        @if(usuarioEditando){
+          <ion-list>
+            <ion-item>
+              <ion-input label="Nombres" labelPlacement="floating"
+                type="text" [(ngModel)]="usuarioEditando.nombres">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Apellidos" labelPlacement="floating"
+                type="text" [(ngModel)]="usuarioEditando.apellidos">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Cedula" labelPlacement="floating"
+                type="text" [(ngModel)]="usuarioEditando.cedula">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Telefono" labelPlacement="floating"
+                type="tel" [(ngModel)]="usuarioEditando.telefono">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Credencial" labelPlacement="floating"
+                type="text" [(ngModel)]="usuarioEditando.credencial">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Correo" labelPlacement="floating"
+                type="email" [(ngModel)]="usuarioEditando.correo">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Clave de acceso" labelPlacement="floating"
+                [type]="mostrarClaveEditar ? 'text' : 'password'" placeholder="Dejar vacio para conservar la actual"
+                [(ngModel)]="usuarioEditando.clave">
+              </ion-input>
+              <ion-button slot="end" fill="clear" color="medium" (click)="alternarClaveEditar()">
+                <ion-icon slot="icon-only" [name]="mostrarClaveEditar ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </ion-button>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-button size="small" fill="outline" color="medium" (click)="usarCedulaComoClaveEditar()">
+                Usar cedula como clave
+              </ion-button>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Fecha de nacimiento" labelPlacement="floating"
+                type="date" [ngModel]="usuarioEditando.fechaNacimiento" (ngModelChange)="onFechaNacimientoEditarChange($event)">
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Edad calculada" labelPlacement="floating"
+                type="number" [value]="usuarioEditando.edad" readonly>
+              </ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-select label="Rol" labelPlacement="floating"
+                [(ngModel)]="usuarioEditando.rol">
+                <ion-select-option value="maestro">Maestro</ion-select-option>
+                <ion-select-option value="administracion">Administracion</ion-select-option>
+                <ion-select-option value="estudiante">Estudiante</ion-select-option>
+              </ion-select>
+            </ion-item>
+            @if(usuarioEditando.rol === 'estudiante'){
+              <ion-item>
+                <ion-input label="Seccion" labelPlacement="floating"
+                  type="text" placeholder="Ej: 10-2"
+                  [(ngModel)]="usuarioEditando.seccion">
+                </ion-input>
+              </ion-item>
+            }
+            <ion-item>
+              <ion-select label="Estado" labelPlacement="floating"
+                [(ngModel)]="usuarioEditando.estado">
+                <ion-select-option value="activo">Activo</ion-select-option>
+                <ion-select-option value="inactivo">Inactivo</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-list>
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

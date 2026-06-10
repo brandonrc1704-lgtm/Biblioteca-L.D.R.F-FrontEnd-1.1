@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/solicitud-proveedores"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar Solicitud' : 'Nueva Solicitud' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="guardar()">Guardar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-item>
+    <ion-label>Proveedor *</ion-label>
+    <ion-select [(ngModel)]="solicitud.idProveedor" (ngModelChange)="onProveedorChange($event)" placeholder="Seleccionar proveedor">
+      @for (proveedor of proveedores; track proveedor.id) {
+        <ion-select-option [value]="proveedor.id">
+          {{ proveedor.nombre }}
+        </ion-select-option>
+      }
+    </ion-select>
+  </ion-item>
+
+  <ion-item>
+    <ion-label>Comic solicitado *</ion-label>
+    <ion-select [(ngModel)]="solicitud.idComic" (ngModelChange)="onComicChange($event)" placeholder="Seleccionar comic">
+      @for (comic of comicsFiltrados; track comic.id) {
+        <ion-select-option [value]="comic.id">
+          {{ comic.nombre }} | #{{ comic.numeroSaga || 'N/A' }} | {{ comic.edicion || 'Sin edicion' }}
+        </ion-select-option>
+      }
+    </ion-select>
+  </ion-item>
+
+  @if (comicSeleccionado) {
+    <div class="comic-info-box">
+      <h3>{{ comicSeleccionado.nombre }}</h3>
+      <div class="comic-info-grid">
+        <p><strong>Numero:</strong> {{ comicSeleccionado.numeroSaga || 'No registrado' }}</p>
+        <p><strong>Edicion:</strong> {{ comicSeleccionado.edicion || 'Sin edicion' }}</p>
+        <p><strong>Version:</strong> {{ comicSeleccionado.version }}</p>
+        <p><strong>Valor base:</strong> CRC {{ comicSeleccionado.valorBase }}</p>
+        <p><strong>Precio final:</strong> CRC {{ comicSeleccionado.precioFinal }}</p>
+        <p><strong>Stock actual:</strong> {{ comicSeleccionado.stock }}</p>
+      </div>
+    </div>
+  }
+
+  @if (solicitud.idProveedor && comicsFiltrados.length === 0) {
+    <div class="ayuda-box">
+      <ion-text color="medium">
+        Este proveedor aun no tiene comics registrados en gestion de insumos.
+      </ion-text>
+    </div>
+  }
+
+  <ion-item>
+    <ion-label position="floating">Cantidad *</ion-label>
+    <ion-input type="number" [ngModel]="solicitud.cantidad" (ngModelChange)="onCantidadChange($event)" placeholder="1"></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="floating">Valor Base Unitario</ion-label>
+    <ion-input type="number" [(ngModel)]="solicitud.valorBaseUnitario" readonly></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="floating">Costo Total del Pedido</ion-label>
+    <ion-input type="number" [(ngModel)]="solicitud.costoTotal" readonly></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="stacked">Notas</ion-label>
+    <ion-textarea [(ngModel)]="solicitud.notas" autoGrow="true" placeholder="Detalles del pedido al proveedor"></ion-textarea>
+  </ion-item>
+
+  <div class="acciones">
+    <ion-button expand="block" color="primary" (click)="guardar()">
+      {{ esEdicion ? 'Actualizar solicitud' : 'Registrar solicitud' }}
+    </ion-button>
+  </div>
+</ion-content>

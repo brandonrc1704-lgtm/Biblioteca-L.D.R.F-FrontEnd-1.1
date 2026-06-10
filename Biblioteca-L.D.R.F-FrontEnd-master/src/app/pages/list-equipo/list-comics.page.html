@@ -1,0 +1,111 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="irDashboard()">
+        <ion-icon slot="icon-only" name="business-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Catalogo de biblioteca</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="misCompras()">
+        <ion-icon slot="icon-only" name="receipt-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="cerrarSesion()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar color="primary">
+    <ion-searchbar
+      [(ngModel)]="busqueda"
+      (ionInput)="buscar($event)"
+      placeholder="Buscar recursos..."
+      animated>
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="catalogo-content">
+  <section class="hero-panel">
+    <h1>Explora tu catalogo</h1>
+    <p>Encuentra libros, recursos digitales y equipo institucional disponible.</p>
+  </section>
+
+  <section class="catalog-section">
+    <h2>Ultimos 5 recursos ingresados</h2>
+
+    @if (ultimosIngresados.length > 0) {
+      <div class="carousel-strip">
+        @for (comic of ultimosIngresados; track comic.id) {
+          <article class="comic-card" (click)="goToDetail(comic)">
+            @if(comic.portada){
+              <img [src]="comic.portada" [alt]="comic.nombre">
+            } @else {
+              <div class="placeholder">Sin portada</div>
+            }
+            <strong>{{ comic.nombre }}</strong>
+            <span>Categoria: {{ comic.categoria || 'N/A' }}</span>
+            <span>Edicion: {{ comic.edicion || 'N/A' }}</span>
+            <span>Tipo: {{ comic.tipoObjeto || comic.version }}</span>
+            <span>Estado: {{ comic.estado || 'disponible' }}</span>
+            <span>Stock: {{ comic.stock }}</span>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty-copy">No hay recursos en el carrusel.</p>
+    }
+  </section>
+
+  <section class="catalog-section">
+    <h2>Recien llegados / Nuevo stock</h2>
+
+    @if (recienLlegados.length > 0) {
+      <div class="catalog-grid">
+        @for (comic of recienLlegados; track comic.id) {
+          <article class="comic-card" (click)="goToDetail(comic)">
+            @if(comic.portada){
+              <img [src]="comic.portada" [alt]="comic.nombre">
+            } @else {
+              <div class="placeholder">Sin portada</div>
+            }
+            <strong>{{ comic.nombre }}</strong>
+            <span>Categoria: {{ comic.categoria || 'N/A' }}</span>
+            <span>Edicion: {{ comic.edicion || 'N/A' }}</span>
+            <span>Tipo: {{ comic.tipoObjeto || comic.version }}</span>
+            <span>Estado: {{ comic.estado || 'disponible' }}</span>
+            <span>Stock disponible: {{ comic.stock }}</span>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty-copy">No hay recursos nuevos en stock.</p>
+    }
+  </section>
+
+  <section class="catalog-section">
+    <h2>Resultados del catalogo</h2>
+
+    @if(comicsFiltrados.length > 0){
+      <div class="catalog-grid">
+        @for(comic of comicsFiltrados; track comic.id){
+          <article class="comic-card" (click)="goToDetail(comic)">
+            @if(comic.portada){
+              <img [src]="comic.portada" [alt]="comic.nombre">
+            } @else {
+              <div class="placeholder">Sin portada</div>
+            }
+            <strong>{{ comic.nombre }}</strong>
+            <span>{{ comic.edicion || 'Sin edicion' }}</span>
+            <span>Tipo: {{ comic.tipoObjeto || comic.version }}</span>
+            <span>Stock: {{ comic.stock }}</span>
+            <span>Estado: {{ comic.estado || 'disponible' }}</span>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty-copy">No se encontraron recursos.</p>
+    }
+  </section>
+</ion-content>

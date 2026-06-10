@@ -1,0 +1,104 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Dashboard Cliente</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="cliente-content">
+  <section class="hero">
+    <div class="hero-copy">
+      <ion-text>
+        <h1>Tu espacio de comics</h1>
+      </ion-text>
+      <p>Explora el catalogo, revisa tus prestamos y descubre los ultimos ingresos en un solo lugar.</p>
+    </div>
+
+    <div class="hero-actions">
+      <ion-button color="warning" (click)="irACatalogo()">Ver catalogo</ion-button>
+      <ion-button fill="outline" color="light" (click)="misCompras()">Mis prestamos</ion-button>
+    </div>
+  </section>
+
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" sizeMd="4">
+        <ion-card class="action-card" (click)="irACatalogo()">
+          <ion-card-content>
+            <ion-icon name="book-outline"></ion-icon>
+            <h3>Catalogo</h3>
+            <p>Consulta todos los comics disponibles.</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="12" sizeMd="4">
+        <ion-card class="action-card" (click)="misCompras()">
+          <ion-card-content>
+            <ion-icon name="receipt-outline"></ion-icon>
+            <h3>Mis prestamos</h3>
+            <p>Revisa tus solicitudes y su historial.</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="12" sizeMd="4">
+        <ion-card class="action-card" (click)="irACatalogo()">
+          <ion-card-content>
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <h3>Digitales</h3>
+            <p>Descarga libros digitales desde el detalle del recurso.</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <section class="catalog-section">
+    <div class="section-head">
+      <h2>Ultimos 5 comics ingresados</h2>
+      <ion-button fill="clear" color="warning" (click)="irACatalogo()">Ver todo</ion-button>
+    </div>
+
+    <div class="carousel-strip">
+      @for (comic of ultimosIngresados; track comic.id) {
+        <article class="comic-card" (click)="verDetalle(comic)">
+          @if (comic.portada) {
+            <img [src]="comic.portada" [alt]="comic.nombre">
+          } @else {
+            <div class="placeholder">Sin portada</div>
+          }
+          <h3>{{ comic.nombre }}</h3>
+          <p>{{ comic.edicion || 'Sin edicion' }}</p>
+          <span>CRC {{ comic.precioFinal }}</span>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="catalog-section">
+    <div class="section-head">
+      <h2>Recien llegados / Nuevo stock</h2>
+    </div>
+
+    <div class="catalog-grid">
+      @for (comic of nuevoStock; track comic.id) {
+        <article class="comic-card" (click)="verDetalle(comic)">
+          @if (comic.portada) {
+            <img [src]="comic.portada" [alt]="comic.nombre">
+          } @else {
+            <div class="placeholder">Sin portada</div>
+          }
+          <h3>{{ comic.nombre }}</h3>
+          <p>{{ comic.edicion || 'Sin edicion' }}</p>
+          <small>Stock disponible: {{ comic.stock }}</small>
+          <span>CRC {{ comic.precioFinal }}</span>
+        </article>
+      }
+    </div>
+  </section>
+</ion-content>

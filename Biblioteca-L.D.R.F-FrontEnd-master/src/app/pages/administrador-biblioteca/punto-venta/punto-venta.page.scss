@@ -1,0 +1,59 @@
+.seccion-titulo {
+  padding: 10px 16px 0px 16px;
+  h3 {
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    margin: 0;
+  }
+}
+
+.totales {
+  padding: 16px;
+  background: rgba(255,255,255,0.1);
+  margin: 16px;
+  border-radius: 8px;
+
+  p {
+    color: rgba(255,255,255,0.8);
+    margin: 4px 0;
+  }
+
+  h2 {
+    color: #ffd700;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 8px 0;
+  }
+}
+
+ion-card {
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  ion-card-title {
+    font-size: 0.9rem;
+  }
+}
+
+.bloque-solicitante,
+.bloque-busqueda {
+  margin-bottom: 8px;
+}
+
+.recurso-seleccionado {
+  border-color: #2dd36f;
+  box-shadow: 0 0 0 1px rgba(45, 211, 111, 0.4);
+}
+
+.seccion-digital {
+  margin-top: 8px;
+}
+
+.recurso-digital {
+  border-color: rgba(56, 128, 255, 0.35);
+}
+
+ion-card-content p {
+  margin: 4px 0;
+}

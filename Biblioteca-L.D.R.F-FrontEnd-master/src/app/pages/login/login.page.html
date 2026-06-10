@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Liceo Diurno de Río Frío</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <div class="login-container">
+
+    <!-- Logo -->
+    <div class="logo-container">
+      <div class="school-mark">LDRF</div>
+      <h1>Liceo Diurno de Río Frío</h1>
+      <p>Biblioteca institucional</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="form-container">
+
+      <ion-item>
+        <ion-label position="floating">Correo electrónico</ion-label>
+        <ion-input
+          type="email"
+          [(ngModel)]="correo"
+          placeholder="correo@ejemplo.com">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="floating">Clave de acceso</ion-label>
+        <ion-input
+          [type]="mostrarClave ? 'text' : 'password'"
+          [(ngModel)]="clave"
+          placeholder="Estudiantes: usar cedula">
+        </ion-input>
+        <ion-button slot="end" fill="clear" color="medium" (click)="alternarMostrarClave()">
+          <ion-icon slot="icon-only" [name]="mostrarClave ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </ion-button>
+      </ion-item>
+
+      <p class="login-help">Si eres estudiante y olvidaste la clave, usa tu cedula registrada.</p>
+
+      <ion-button
+        expand="block"
+        class="login-btn"
+        (click)="login()">
+        Iniciar Sesión
+      </ion-button>
+
+      <ion-button
+        expand="block"
+        class="register-btn"
+        (click)="irARegistro()">
+        Registrarme
+      </ion-button>
+
+    </div>
+
+  </div>
+
+</ion-content>

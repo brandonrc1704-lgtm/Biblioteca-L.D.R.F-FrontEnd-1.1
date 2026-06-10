@@ -1,0 +1,122 @@
+.cliente-content {
+  --padding-top: 16px;
+  --padding-bottom: 24px;
+}
+
+.hero {
+  margin: 0 16px 18px;
+  padding: 22px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at top right, rgba(255, 215, 0, 0.18), transparent 28%),
+    linear-gradient(135deg, rgba(54, 101, 214, 0.95), rgba(21, 33, 62, 0.98));
+  color: white;
+}
+
+.hero-copy h1 {
+  margin: 0 0 8px;
+  font-size: 1.8rem;
+}
+
+.hero-copy p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.action-card {
+  margin: 0 16px 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.action-card ion-card-content {
+  text-align: center;
+}
+
+.action-card ion-icon {
+  font-size: 2rem;
+  color: #ffd54f;
+}
+
+.catalog-section {
+  margin: 8px 16px 22px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+  color: white;
+  font-size: 1.2rem;
+}
+
+.carousel-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(180px, 1fr);
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.comic-card {
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: white;
+  cursor: pointer;
+}
+
+.comic-card img,
+.placeholder {
+  width: 100%;
+  height: 220px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.comic-card h3 {
+  margin: 12px 0 6px;
+  font-size: 1rem;
+}
+
+.comic-card p,
+.comic-card small {
+  display: block;
+  margin: 0 0 6px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.comic-card span {
+  color: #ffd54f;
+  font-weight: 700;
+}

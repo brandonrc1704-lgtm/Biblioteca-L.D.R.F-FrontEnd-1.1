@@ -1,0 +1,90 @@
+
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/cliente/list-comics"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del recurso</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  @if(comic){
+    <ion-card>
+      @if(comic.portada){
+        <ion-img [src]="comic.portada" />
+      }
+
+      <ion-card-header>
+        <ion-card-title>{{ comic.nombre }}</ion-card-title>
+        <ion-card-subtitle>{{ comic.edicion }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+
+        <p>
+          <ion-text color="warning"><strong>Categoria: </strong></ion-text>
+          <ion-text>{{ comic.categoria || 'Sin categoria' }}</ion-text>
+        </p>
+
+        <p>
+          <ion-text color="warning"><strong>Autor: </strong></ion-text>
+          <ion-text>{{ comic.autor || 'N/A' }}</ion-text>
+        </p>
+
+        <p>
+          <ion-text color="warning"><strong>Tipo: </strong></ion-text>
+          <ion-badge color="primary">
+            {{ comic.tipoObjeto || comic.version }}
+          </ion-badge>
+        </p>
+
+        @if(esLibroDigital){
+          <p>
+            <ion-text color="warning"><strong>Formato: </strong></ion-text>
+            <ion-text>{{ comic.tipoArchivo || 'Archivo digital' }}</ion-text>
+          </p>
+
+          <p>
+            <ion-text color="warning"><strong>Tamano: </strong></ion-text>
+            <ion-text>{{ comic.tamanoMb ? comic.tamanoMb + ' MB' : 'N/A' }}</ion-text>
+          </p>
+        }@else{
+          <p>
+            <ion-text color="warning"><strong>Stock: </strong></ion-text>
+            <ion-text>{{ comic.stock }} unidades</ion-text>
+          </p>
+        }
+
+        <p>
+          <ion-text color="warning"><strong>Ubicacion: </strong></ion-text>
+          <ion-text>{{ comic.ubicacion || 'N/A' }}</ion-text>
+        </p>
+
+        <div style="margin-top: 20px;">
+          <ion-button
+            expand="block"
+            color="success"
+            [disabled]="accionPrincipalDeshabilitada"
+            (click)="ejecutarAccionPrincipal()">
+            <ion-icon slot="start" [name]="accionPrincipalIcono"></ion-icon>
+            {{ accionPrincipalTexto }}
+          </ion-button>
+
+          <ion-button
+            expand="block"
+            color="primary"
+            style="margin-top: 10px;"
+            (click)="volverAlCatalogo()">
+            Volver al catalogo
+          </ion-button>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+  }@else{
+    <p style="text-align:center; color:white; margin-top:20px;">Cargando...</p>
+  }
+
+</ion-content>

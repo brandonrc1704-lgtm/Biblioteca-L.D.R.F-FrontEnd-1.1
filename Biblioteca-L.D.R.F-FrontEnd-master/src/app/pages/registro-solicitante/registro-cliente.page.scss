@@ -1,0 +1,36 @@
+.registro-container {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.registro-card {
+  width: min(100%, 480px);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  padding: 24px;
+
+  h1 {
+    margin: 0 0 8px;
+    color: white;
+    font-size: 2rem;
+  }
+
+  p {
+    margin: 0 0 24px;
+    color: rgba(255, 255, 255, 0.76);
+    line-height: 1.4;
+  }
+}
+
+.registro-btn {
+  margin-top: 20px;
+}
+
+ion-item {
+  --background: transparent;
+  --color: white;
+  margin-bottom: 12px;
+}

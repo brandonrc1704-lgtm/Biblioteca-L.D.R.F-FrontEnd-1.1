@@ -1,0 +1,148 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/gestion-comics"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar recurso' : 'Nuevo recurso' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [disabled]="procesandoPortada || procesandoArchivoDigital || guardando" (click)="guardar()">Guardar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-item>
+    <ion-label position="floating">Nombre *</ion-label>
+    <ion-input [(ngModel)]="comic.nombre" placeholder="Ej: Don Quijote"></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-label>Tipo de objeto *</ion-label>
+    <ion-select [ngModel]="comic.tipoObjeto" (ngModelChange)="onTipoObjetoChange($event)" placeholder="Seleccionar">
+      <ion-select-option value="libro_fisico">Libro fisico</ion-select-option>
+      <ion-select-option value="libro_digital">Libro digital</ion-select-option>
+      <ion-select-option value="equipo_institucion">Equipo institucional</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="floating">Codigo interno</ion-label>
+    <ion-input [(ngModel)]="comic.codigoInterno" placeholder="Ej: BIB-001"></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="floating">Descripcion</ion-label>
+    <ion-input [(ngModel)]="comic.descripcion" placeholder="Descripcion breve"></ion-input>
+  </ion-item>
+
+  @if (mostrarCamposBibliograficos) {
+    <ion-item>
+      <ion-label position="floating">Autor</ion-label>
+      <ion-input [(ngModel)]="comic.autor" placeholder="Autor"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Editorial</ion-label>
+      <ion-input [(ngModel)]="comic.editorial" placeholder="Editorial"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Edicion</ion-label>
+      <ion-input [(ngModel)]="comic.edicion" placeholder="Ej: Primera Edicion"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Numero de saga/serie</ion-label>
+      <ion-input [(ngModel)]="comic.numeroSaga" placeholder="Ej: 1"></ion-input>
+    </ion-item>
+  }
+
+  <ion-item>
+    <ion-label position="floating">Categoria</ion-label>
+    <ion-input [(ngModel)]="comic.categoria" placeholder="Ej: Literatura"></ion-input>
+  </ion-item>
+
+  @if (!esLibroDigital) {
+    <ion-item>
+      <ion-label position="floating">Ubicacion</ion-label>
+      <ion-input [(ngModel)]="comic.ubicacion" placeholder="Ej: Estante A-2, laboratorio, aula"></ion-input>
+    </ion-item>
+  }
+
+  <div class="portada-section">
+    <label class="portada-label">Portada o imagen del recurso</label>
+    <input type="file" accept="image/*" [disabled]="procesandoPortada || guardando" (change)="onPortadaSeleccionada($event)">
+    <ion-text [color]="procesandoPortada ? 'warning' : 'medium'">{{ estadoPortada }}</ion-text>
+
+    @if (portadaPreview) {
+      <div class="preview-wrapper">
+        <ion-img [src]="portadaPreview" alt="Vista previa de portada"></ion-img>
+      </div>
+    }
+  </div>
+
+  @if (mostrarCamposDigitales) {
+    <ion-item>
+      <ion-label>Tipo de archivo</ion-label>
+      <ion-select [(ngModel)]="comic.tipoArchivo" placeholder="Seleccionar archivo" [disabled]="true">
+        <ion-select-option value="pdf">PDF</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <div class="archivo-section">
+      <label class="archivo-label">Archivo PDF del libro digital</label>
+      <input type="file" accept="application/pdf,.pdf" [disabled]="guardando" (change)="onArchivoDigitalSeleccionado($event)">
+      <ion-text color="medium">{{ estadoArchivoDigital }}</ion-text>
+
+      @if (comic.tamanoMb) {
+        <ion-text color="medium">Tamano: {{ comic.tamanoMb }} MB</ion-text>
+      }
+
+      @if (progresoArchivoDigital !== null) {
+        <div class="archivo-progress">
+          <div class="archivo-progress-bar" [style.width.%]="progresoArchivoDigital"></div>
+        </div>
+        <ion-text color="warning">{{ progresoArchivoDigital }}% subido</ion-text>
+      }
+    </div>
+  }
+
+  @if (mostrarStockFisico) {
+    <ion-item>
+      <ion-label position="floating">Stock fisico</ion-label>
+      <ion-input type="number" [(ngModel)]="comic.stock" placeholder="0"></ion-input>
+    </ion-item>
+  }
+
+  <ion-item>
+    <ion-label>Permite prestamo</ion-label>
+    <ion-select [(ngModel)]="comic.permitePrestamo" [disabled]="esLibroDigital">
+      <ion-select-option [value]="true">Si</ion-select-option>
+      <ion-select-option [value]="false">No</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item>
+    <ion-label>Permite descarga</ion-label>
+    <ion-select [(ngModel)]="comic.permiteDescarga" [disabled]="!esLibroDigital">
+      <ion-select-option [value]="true">Si</ion-select-option>
+      <ion-select-option [value]="false">No</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item>
+    <ion-label>Estado</ion-label>
+    <ion-select [(ngModel)]="comic.estado">
+      <ion-select-option value="disponible">Disponible</ion-select-option>
+      <ion-select-option value="prestado">Prestado</ion-select-option>
+      <ion-select-option value="danado">Danado</ion-select-option>
+      <ion-select-option value="baja">Baja</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <div class="acciones">
+    <ion-button expand="block" color="primary" [disabled]="procesandoPortada || procesandoArchivoDigital || guardando" (click)="guardar()">
+      {{ esEdicion ? 'Actualizar recurso' : 'Agregar recurso' }}
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,34 @@
+.total-container {
+  text-align: center;
+  padding: 20px;
+  background: rgba(255, 215, 0, 0.1);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+
+  h2 {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  h1 {
+    color: #ffd700;
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 5px 0 0 0;
+  }
+}
+
+.prestamo-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .prestamo-actions {
+    width: 100%;
+    padding-top: 8px;
+  }
+}
