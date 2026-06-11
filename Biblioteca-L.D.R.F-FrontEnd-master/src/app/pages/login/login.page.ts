@@ -79,7 +79,9 @@ export class LoginPage {
     .catch(async (error) => {
       const alert = await this.alertController.create({
         header: 'Error',
-        message: 'Correo o clave incorrectos. Si eres estudiante, la clave es tu cedula registrada.',
+        message: error instanceof Error
+          ? error.message
+          : 'Correo o clave incorrectos. Si eres estudiante, la clave es tu cedula registrada.',
         buttons: ['OK']
       });
       await alert.present();

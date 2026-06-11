@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { IComic } from '../../models/comic.model';
 import { buildApiUrl, firstValueFromWithTimeout, isApiTimeoutError } from './api';
 
@@ -11,12 +11,15 @@ export class ComicsService {
   private http = inject(HttpClient);
   private readonly URL_BASE = buildApiUrl('/Inventario');
   private readonly STORAGE_KEY = 'comics_local';
+  private readonly DELETED_STORAGE_KEY = 'comics_local_eliminados';
   private readonly LOCAL_COVERS_KEY = 'comics_portadas_local';
 
   async getComics(): Promise<IComic[]> {
     try {
       const inventario = await firstValueFromWithTimeout(this.http.get<any[]>(this.URL_BASE));
-      const comicsConPortadas = inventario.map(item => this.aplicarPortadaLocal(this.desdeApi(item)));
+      const comicsConPortadas = this.fusionarConLocal(
+        inventario.map(item => this.aplicarPortadaLocal(this.desdeApi(item)))
+      );
       this.saveLocal(comicsConPortadas);
       return comicsConPortadas;
     } catch (error) {
@@ -25,7 +28,7 @@ export class ComicsService {
       }
 
       console.warn('Usando comics locales por error de API:', error);
-      return this.getLocal().map(comic => this.aplicarPortadaLocal(this.normalizarComic(comic)));
+      return this.getLocalVisibles();
     }
   }
 
@@ -37,9 +40,7 @@ export class ComicsService {
       this.upsertLocal(comic);
       return comic;
     } catch (error) {
-      const comic = this.getLocal()
-        .map(item => this.aplicarPortadaLocal(this.normalizarComic(item)))
-        .find(item => item.id === id);
+      const comic = this.getLocalVisibles().find(item => Number(item.id) === Number(id));
       if (!comic) {
         throw error;
       }
@@ -50,11 +51,13 @@ export class ComicsService {
   async createComic(comic: IComic): Promise<IComic> {
     const comicLimpio = this.normalizarComic(comic);
     const payload = this.paraApi(comicLimpio);
+    this.desmarcarEliminado(comicLimpio.id);
 
     try {
       const nuevoComic = this.aplicarPortadaLocal(this.normalizarComic(
         this.desdeApi(await firstValueFromWithTimeout(this.http.post<any>(this.URL_BASE, payload)))
       ));
+      this.desmarcarEliminado(nuevoComic.id);
       this.upsertLocal(nuevoComic);
       return nuevoComic;
     } catch (error) {
@@ -66,6 +69,7 @@ export class ComicsService {
         id: nextId,
         createdAt: comic.createdAt ?? new Date()
       };
+      this.desmarcarEliminado(nextId);
       comics.push(this.aplicarPortadaLocal(this.normalizarComic(nuevoComic)));
       this.saveLocal(comics);
       return this.aplicarPortadaLocal(this.normalizarComic(nuevoComic));
@@ -90,10 +94,17 @@ export class ComicsService {
       await firstValueFromWithTimeout(this.http.delete<void>(`${this.URL_BASE}/${id}`));
       this.removeLocal(id);
       this.removePortadaLocal(id);
+      this.desmarcarEliminado(id);
     } catch (error) {
-      console.warn('Eliminando comic en localStorage por error de API:', error);
-      this.removeLocal(id);
-      this.removePortadaLocal(id);
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.removeLocal(id);
+        this.removePortadaLocal(id);
+        this.desmarcarEliminado(id);
+        return;
+      }
+
+      console.error('No se pudo eliminar el recurso en la API:', error);
+      throw error;
     }
   }
 
@@ -169,9 +180,76 @@ export class ComicsService {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(comics));
   }
 
+  private getEliminados(): number[] {
+    localStorage.removeItem(this.DELETED_STORAGE_KEY);
+    return [];
+  }
+
+  private saveEliminados(ids: number[]): void {
+    localStorage.setItem(this.DELETED_STORAGE_KEY, JSON.stringify(Array.from(new Set(ids))));
+  }
+
+  private marcarEliminado(id: number): void {
+    if (!id) {
+      return;
+    }
+
+    this.saveEliminados([...this.getEliminados(), Number(id)]);
+  }
+
+  private desmarcarEliminado(id: number): void {
+    if (!id) {
+      return;
+    }
+
+    this.saveEliminados(this.getEliminados().filter(item => Number(item) !== Number(id)));
+  }
+
+  private getLocalVisibles(): IComic[] {
+    const eliminados = this.getEliminados();
+    return this.getLocal()
+      .filter(comic => !eliminados.includes(Number(comic.id)))
+      .map(comic => this.aplicarPortadaLocal(this.normalizarComic(comic)));
+  }
+
+  private fusionarConLocal(comicsRemotos: IComic[]): IComic[] {
+    const eliminados = this.getEliminados();
+    const comicsLocales = this.getLocalVisibles();
+    const remotosVisibles = comicsRemotos.filter(comic => !eliminados.includes(Number(comic.id)));
+    const fusionados = remotosVisibles.map(comic => this.fusionarComic(comic));
+    const idsFusionados = new Set(fusionados.map(comic => Number(comic.id)));
+    const codigosFusionados = new Set(fusionados.map(comic => (comic.codigoInterno ?? '').trim().toLowerCase()).filter(Boolean));
+    const soloLocales = comicsLocales.filter(comic =>
+      !idsFusionados.has(Number(comic.id)) &&
+      !codigosFusionados.has((comic.codigoInterno ?? '').trim().toLowerCase())
+    );
+
+    return [...fusionados, ...soloLocales];
+  }
+
+  private fusionarComic(comic: IComic): IComic {
+    const comicLocal = this.getLocal().find(item =>
+      Number(item.id) === Number(comic.id) ||
+      (!!item.codigoInterno && !!comic.codigoInterno &&
+        item.codigoInterno.trim().toLowerCase() === comic.codigoInterno.trim().toLowerCase())
+    );
+
+    if (!comicLocal) {
+      return this.aplicarPortadaLocal(this.normalizarComic(comic));
+    }
+
+    return this.aplicarPortadaLocal(this.normalizarComic({
+      ...comic,
+      ...comicLocal,
+      id: comicLocal.id || comic.id,
+      portadaRemota: comicLocal.portadaRemota ?? comic.portadaRemota,
+      createdAt: comicLocal.createdAt ?? comic.createdAt
+    }));
+  }
+
   private upsertLocal(comic: IComic): void {
     const comics = this.getLocal();
-    const index = comics.findIndex(item => item.id === comic.id);
+    const index = comics.findIndex(item => Number(item.id) === Number(comic.id));
 
     if (index >= 0) {
       comics[index] = { ...comics[index], ...comic };

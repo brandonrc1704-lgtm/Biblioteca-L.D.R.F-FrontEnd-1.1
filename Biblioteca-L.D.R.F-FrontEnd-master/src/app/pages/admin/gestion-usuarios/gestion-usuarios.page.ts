@@ -286,7 +286,7 @@ export class GestionUsuariosPage {
     this.usuarioEditando = {
       ...usuario,
       correo: (usuario.correo ?? '').trim().toLowerCase(),
-      clave: usuario.clave ?? '',
+      clave: '',
       fechaNacimiento: usuario.fechaNacimiento
         ? new Date(usuario.fechaNacimiento).toISOString().split('T')[0]
         : ''
@@ -386,7 +386,10 @@ export class GestionUsuariosPage {
 
     this.usuariosService.updateUsuario(this.usuarioEditando.id, usuarioActualizado)
       .then(() => { this.cerrarModalEditar(); this.cargarUsuarios(); })
-      .catch(error => console.error(error))
+      .catch(error => {
+        console.error(error);
+        this.mostrarAlerta('No se pudo actualizar', 'El usuario no se actualizo en la base de datos. Revisa que la API este encendida.');
+      })
       .finally(() => loading.dismiss());
   }
 
@@ -399,13 +402,35 @@ export class GestionUsuariosPage {
         { text: 'Cancelar', role: 'cancel' },
         {
           text: 'Eliminar', role: 'destructive',
-          handler: () => {
-            this.usuariosService.deleteUsuario(usuario.id)
-              .then(() => this.cargarUsuarios())
-              .catch(error => console.error(error));
+          handler: async () => {
+            try {
+              await this.usuariosService.deleteUsuario(usuario.id);
+              await this.cargarUsuarios();
+            } catch (error) {
+              console.error(error);
+              await this.mostrarErrorEliminar('No se pudo eliminar el usuario en la base de datos.');
+            }
           }
         }
       ]
+    });
+    await alert.present();
+  }
+
+  private async mostrarErrorEliminar(message: string) {
+    const alert = await this.alertController.create({
+      header: 'No se pudo eliminar',
+      message,
+      buttons: ['OK']
+    });
+    await alert.present();
+  }
+
+  private async mostrarAlerta(header: string, message: string) {
+    const alert = await this.alertController.create({
+      header,
+      message,
+      buttons: ['OK']
     });
     await alert.present();
   }

@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { IUsuario } from '../../models/usuario.model';
 import { buildApiUrl, firstValueFromWithTimeout, isApiTimeoutError } from './api';
+import { protegerCedula, protegerClave, revelarCedula } from './proteccion-datos';
 
 @Injectable({
   providedIn: 'root'
@@ -11,13 +12,14 @@ export class UsuariosService {
   private http = inject(HttpClient);
   private readonly URL_BASE = buildApiUrl('/Usuario');
   private readonly STORAGE_KEY = 'usuarios_local';
+  private readonly DELETED_STORAGE_KEY = 'usuarios_local_eliminados';
 
   async getUsuarios(): Promise<IUsuario[]> {
     try {
       const usuariosApi = await firstValueFromWithTimeout(this.http.get<any[]>(this.URL_BASE));
       const usuarios = usuariosApi.map(usuario => this.desdeApi(usuario));
       const usuariosFusionados = this.fusionarConLocal(usuarios);
-      this.saveLocal(usuariosFusionados);
+      this.saveLocal(await Promise.all(usuariosFusionados.map(usuario => this.protegerUsuario(usuario))));
       return usuariosFusionados;
     } catch (error) {
       if (isApiTimeoutError(error)) {
@@ -25,7 +27,7 @@ export class UsuariosService {
       }
 
       console.warn('Usando usuarios locales por error de API:', error);
-      return this.getLocal();
+      return this.getLocalVisibles();
     }
   }
 
@@ -33,10 +35,10 @@ export class UsuariosService {
     try {
       const usuario = this.desdeApi(await firstValueFromWithTimeout(this.http.get<any>(`${this.URL_BASE}/${id}`)));
       const usuarioFusionado = this.fusionarUsuario(usuario);
-      this.upsertLocal(usuarioFusionado);
+      await this.upsertLocal(usuarioFusionado);
       return usuarioFusionado;
     } catch (error) {
-      const usuario = this.getLocal().find(item => item.id === id);
+      const usuario = this.getLocalVisibles().find(item => Number(item.id) === Number(id));
       if (!usuario) {
         throw error;
       }
@@ -45,7 +47,8 @@ export class UsuariosService {
   }
 
   async createUsuario(usuario: any): Promise<any> {
-    const payload = this.paraApi(usuario);
+    const usuarioProtegido = await this.protegerUsuario(usuario);
+    const payload = await this.paraApi(usuarioProtegido);
 
     try {
       const nuevoUsuario = this.desdeApi(await firstValueFromWithTimeout(this.http.post<any>(`${this.URL_BASE}`, payload)));
@@ -53,33 +56,33 @@ export class UsuariosService {
         ...usuario,
         ...nuevoUsuario
       });
-      this.upsertLocal(usuarioFusionado);
+      await this.upsertLocal(usuarioFusionado);
       return usuarioFusionado;
     } catch (error) {
       console.warn('Guardando usuario en localStorage por error de API:', error);
       const usuarios = this.getLocal();
       const nextId = usuarios.length > 0 ? Math.max(...usuarios.map(item => item.id)) + 1 : 1;
       const nuevoUsuario = {
-        ...usuario,
+        ...usuarioProtegido,
         id: nextId,
         creadoEn: usuario.creadoEn ?? new Date().toISOString()
       };
       usuarios.push(nuevoUsuario);
       this.saveLocal(usuarios);
-      return nuevoUsuario;
+      return this.normalizarUsuarioUi(nuevoUsuario);
     }
   }
 
   async updateUsuario(id: number, usuario: IUsuario): Promise<void> {
-    const usuarioActualizado = this.fusionarUsuario({ ...usuario, id });
-    const payload = this.paraApi(usuarioActualizado);
+    const usuarioActualizado = await this.protegerUsuario({ ...usuario, id });
+    const payload = await this.paraApi(usuarioActualizado);
 
     try {
       await firstValueFromWithTimeout(this.http.put<void>(`${this.URL_BASE}/${id}`, payload));
-      this.upsertLocal(this.fusionarUsuario(usuarioActualizado));
+      await this.upsertLocal(usuarioActualizado);
     } catch (error) {
-      console.warn('Actualizando usuario en localStorage por error de API:', error);
-      this.upsertLocal(this.fusionarUsuario(usuarioActualizado));
+      console.error('No se pudo actualizar el usuario en la API:', error);
+      throw error;
     }
   }
 
@@ -87,9 +90,16 @@ export class UsuariosService {
     try {
       await firstValueFromWithTimeout(this.http.delete<void>(`${this.URL_BASE}/${id}`));
       this.removeLocal(id);
+      this.desmarcarEliminado(id);
     } catch (error) {
-      console.warn('Eliminando usuario en localStorage por error de API:', error);
-      this.removeLocal(id);
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.removeLocal(id);
+        this.desmarcarEliminado(id);
+        return;
+      }
+
+      console.error('No se pudo eliminar el usuario en la API:', error);
+      throw error;
     }
   }
 
@@ -102,14 +112,43 @@ export class UsuariosService {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(usuarios));
   }
 
-  private upsertLocal(usuario: any): void {
+  private getEliminados(): number[] {
+    localStorage.removeItem(this.DELETED_STORAGE_KEY);
+    return [];
+  }
+
+  private saveEliminados(ids: number[]): void {
+    localStorage.setItem(this.DELETED_STORAGE_KEY, JSON.stringify(Array.from(new Set(ids))));
+  }
+
+  private marcarEliminado(id: number): void {
+    if (!id) {
+      return;
+    }
+
+    this.saveEliminados([...this.getEliminados(), Number(id)]);
+  }
+
+  private desmarcarEliminado(id: number): void {
+    this.saveEliminados(this.getEliminados().filter(item => Number(item) !== Number(id)));
+  }
+
+  private getLocalVisibles(): IUsuario[] {
+    const eliminados = this.getEliminados();
+    return this.getLocal()
+      .filter(usuario => !eliminados.includes(Number(usuario.id)))
+      .map(usuario => this.normalizarUsuarioUi(usuario));
+  }
+
+  private async upsertLocal(usuario: any): Promise<void> {
+    const usuarioProtegido = await this.protegerUsuario(usuario);
     const usuarios = this.getLocal();
-    const index = usuarios.findIndex(item => Number(item.id) === Number(usuario.id));
+    const index = usuarios.findIndex(item => Number(item.id) === Number(usuarioProtegido.id));
 
     if (index >= 0) {
-      usuarios[index] = { ...usuarios[index], ...usuario };
+      usuarios[index] = { ...usuarios[index], ...usuarioProtegido };
     } else {
-      usuarios.push(usuario);
+      usuarios.push(usuarioProtegido);
     }
 
     this.saveLocal(usuarios);
@@ -121,7 +160,18 @@ export class UsuariosService {
   }
 
   private fusionarConLocal(usuariosRemotos: IUsuario[]): IUsuario[] {
-    return usuariosRemotos.map(usuario => this.fusionarUsuario(usuario));
+    const eliminados = this.getEliminados();
+    const usuariosLocales = this.getLocalVisibles();
+    const remotosVisibles = usuariosRemotos.filter(usuario => !eliminados.includes(Number(usuario.id)));
+    const fusionados = remotosVisibles.map(usuario => this.fusionarUsuario(usuario));
+    const idsFusionados = new Set(fusionados.map(usuario => Number(usuario.id)));
+    const correosFusionados = new Set(fusionados.map(usuario => (usuario.correo ?? '').trim().toLowerCase()));
+    const soloLocales = usuariosLocales.filter(usuario =>
+      !idsFusionados.has(Number(usuario.id)) &&
+      !correosFusionados.has((usuario.correo ?? '').trim().toLowerCase())
+    );
+
+    return [...fusionados, ...soloLocales];
   }
 
   private fusionarUsuario(usuario: any): any {
@@ -136,11 +186,13 @@ export class UsuariosService {
     }
 
     return this.normalizarUsuarioUi({
-      ...usuarioLocal,
       ...usuario,
-      clave: usuario.clave ?? usuarioLocal.clave,
-      fechaNacimiento: usuario.fechaNacimiento ?? usuarioLocal.fechaNacimiento,
-      creadoEn: usuario.creadoEn ?? usuarioLocal.creadoEn
+      ...usuarioLocal,
+      id: usuarioLocal.id || usuario.id,
+      idUsuario: usuarioLocal.idUsuario || usuario.idUsuario,
+      clave: usuarioLocal.clave ?? usuario.clave,
+      fechaNacimiento: usuarioLocal.fechaNacimiento ?? usuario.fechaNacimiento,
+      creadoEn: usuarioLocal.creadoEn ?? usuario.creadoEn
     });
   }
 
@@ -156,7 +208,7 @@ export class UsuariosService {
       usuarioNombre: `${nombres} ${apellidos}`.trim() || usuario?.usuarioNombre || usuario?.correo || '',
       nombres,
       apellidos,
-      cedula: usuario?.cedula ?? '',
+      cedula: revelarCedula(usuario?.cedula ?? ''),
       correo: usuario?.correo ?? '',
       telefono: usuario?.telefono ?? null,
       edad: this.calcularEdad(usuario?.fechaNacimiento),
@@ -171,7 +223,7 @@ export class UsuariosService {
     });
   }
 
-  private paraApi(usuario: any): any {
+  private async paraApi(usuario: any): Promise<any> {
     const normalizado = this.normalizarUsuarioUi(usuario);
     const partesNombre = this.separarNombre(normalizado.usuarioNombre);
     const correo = (normalizado.correo ?? '').trim().toLowerCase();
@@ -182,12 +234,12 @@ export class UsuariosService {
       credencial: normalizado.credencial || this.generarCredencial(correo),
       nombres: normalizado.nombres || partesNombre.nombres,
       apellidos: normalizado.apellidos || partesNombre.apellidos,
-      cedula: normalizado.cedula || this.generarCedula(),
+      cedula: protegerCedula(normalizado.cedula || this.generarCedula()),
       correo,
       telefono: normalizado.telefono || null,
       fechaNacimiento: this.formatearFechaDateOnly(normalizado.fechaNacimiento),
       seccion: normalizado.seccion || null,
-      clave: normalizado.clave || '',
+      clave: await protegerClave(normalizado.clave || ''),
       rol: this.rolUiABackend(normalizado.rol),
       estado: normalizado.estado || 'activo',
       tokenActivo: normalizado.tokenActivo || null
@@ -205,6 +257,7 @@ export class UsuariosService {
       idUsuario: id,
       usuarioNombre: usuario?.usuarioNombre || `${usuario?.nombres ?? ''} ${usuario?.apellidos ?? ''}`.trim(),
       correo: (usuario?.correo ?? '').trim().toLowerCase(),
+      cedula: revelarCedula(usuario?.cedula ?? ''),
       edad: Number(usuario?.edad) || this.calcularEdad(fechaNacimiento) || 0,
       rol,
       fechaNacimiento
@@ -297,5 +350,13 @@ export class UsuariosService {
 
   private generarCedula(): string {
     return `AUTO${Date.now().toString().slice(-12)}`;
+  }
+
+  private async protegerUsuario(usuario: any): Promise<any> {
+    return {
+      ...usuario,
+      cedula: protegerCedula(usuario?.cedula ?? ''),
+      clave: await protegerClave(usuario?.clave ?? '')
+    };
   }
 }

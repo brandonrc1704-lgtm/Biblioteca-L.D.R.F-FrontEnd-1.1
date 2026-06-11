@@ -91,13 +91,26 @@ export class GestionComicsPage {
         {
           text: 'Eliminar',
           role: 'destructive',
-          handler: () => {
-            this.comicsService.deleteComic(comic.id)
-              .then(() => this.cargarComics())
-              .catch(error => console.error(error));
+          handler: async () => {
+            try {
+              await this.comicsService.deleteComic(comic.id);
+              await this.cargarComics();
+            } catch (error) {
+              console.error(error);
+              await this.mostrarErrorEliminar('No se pudo eliminar el recurso en la base de datos.');
+            }
           }
         }
       ]
+    });
+    await alert.present();
+  }
+
+  private async mostrarErrorEliminar(message: string) {
+    const alert = await this.alertController.create({
+      header: 'No se pudo eliminar',
+      message,
+      buttons: ['OK']
     });
     await alert.present();
   }
